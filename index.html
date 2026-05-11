@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arrays in C — Interactive Activity | BCA 1st Sem</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface2: #f2f0ec;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --text: #1a1917;
+    --text2: #6b6963;
+    --text3: #9c998f;
+    --blue-bg: #e6f1fb;
+    --blue-text: #0c447c;
+    --blue-border: #378add;
+    --green-bg: #eaf3de;
+    --green-text: #27500a;
+    --green-border: #639922;
+    --red-bg: #fcebeb;
+    --red-text: #791f1f;
+    --purple-bg: #eeedfe;
+    --purple-text: #3c3489;
+    --purple-border: #7f77dd;
+    --amber-bg: #faeeda;
+    --amber-text: #633806;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: #185fa5;
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #fff; font-weight: 700;
+  }
+  .logo-text h1 { font-size: 17px; font-weight: 600; color: var(--text); }
+  .logo-text p { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .badge { padding: 4px 12px; background: var(--blue-bg); color: var(--blue-text); border-radius: 99px; font-size: 12px; font-weight: 600; }
+
+  /* MAIN LAYOUT */
+  .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* INTRO CARD */
+  .intro-card {
+    background: linear-gradient(135deg, #185fa5 0%, #0c447c 100%);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 2rem;
+    color: #fff;
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: center;
+  }
+  .intro-card h2 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  .intro-card p { font-size: 14px; opacity: 0.85; line-height: 1.6; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .topic { padding: 4px 10px; background: rgba(255,255,255,0.18); border-radius: 99px; font-size: 11px; font-weight: 500; }
+  .big-c { font-size: 80px; font-weight: 800; opacity: 0.12; line-height: 1; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: var(--radius-lg); margin-bottom: 1.5rem; }
+  .tab {
+    flex: 1; padding: 10px 8px; border: none; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    background: transparent; color: var(--text2);
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab:hover { background: rgba(0,0,0,0.05); color: var(--text); }
+  .tab.active { background: var(--surface); color: #185fa5; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .section-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; line-height: 1.5; }
+
+  /* CODE BOX */
+  .code-box {
+    background: #1a1917; color: #e8e4dc;
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+    font-family: 'Courier New', Courier, monospace; font-size: 13px;
+    line-height: 1.8; white-space: pre; overflow-x: auto;
+    margin: 1rem 0;
+  }
+  .kw { color: #93c5fd; }
+  .cm { color: #6b7280; }
+  .str { color: #86efac; }
+  .num { color: #fcd34d; }
+  .fn { color: #c4b5fd; }
+
+  /* ARRAY BUILDER */
+  .array-wrap { overflow-x: auto; padding: 2rem 0 1.5rem; }
+  .array-vis { display: inline-flex; gap: 0; min-width: max-content; }
+  .cell {
+    width: 72px; min-height: 72px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border: 2px solid var(--border2); background: var(--surface);
+    font-weight: 600; font-size: 20px; color: var(--text);
+    cursor: pointer; transition: all 0.15s; position: relative;
+  }
+  .cell:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .cell:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .cell + .cell { border-left: none; }
+  .cell .idx { position: absolute; bottom: -24px; font-size: 11px; font-weight: 500; color: var(--text3); }
+  .cell .addr { position: absolute; top: -22px; font-size: 10px; color: var(--text3); font-family: monospace; }
+  .cell:hover { background: var(--blue-bg); }
+  .cell.editing { background: var(--purple-bg); border-color: var(--purple-border); }
+  .cell.highlight { background: var(--blue-bg); color: var(--blue-text); border-color: var(--blue-border); }
+
+  .controls-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 1.5rem 0 0.5rem; }
+  .lbl { font-size: 13px; color: var(--text2); }
+  .inp {
+    padding: 7px 10px; border: 1px solid var(--border2); border-radius: var(--radius);
+    font-size: 14px; background: var(--surface); color: var(--text);
+    font-family: monospace; outline: none;
+  }
+  .inp:focus { border-color: #378add; box-shadow: 0 0 0 2px rgba(55,138,221,0.15); }
+  .btn {
+    padding: 7px 15px; border: 1px solid var(--border2); border-radius: var(--radius);
+    font-size: 13px; font-weight: 500; background: var(--surface); color: var(--text);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn.primary { background: #185fa5; color: #fff; border-color: transparent; }
+  .btn.primary:hover { background: #0c447c; }
+
+  .stats-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.75rem; }
+  .stat-pill {
+    padding: 5px 12px; background: var(--green-bg); color: var(--green-text);
+    border-radius: 99px; font-size: 12px; font-weight: 600;
+  }
+
+  /* QUIZ */
+  .score-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .score-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1rem; text-align: center;
+  }
+  .score-card .val { font-size: 32px; font-weight: 700; color: var(--text); }
+  .score-card .lbl { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .q-block {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1rem;
+  }
+  .q-num { font-size: 11px; font-weight: 600; color: #185fa5; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .q-text { font-size: 15px; font-weight: 500; margin-bottom: 10px; color: var(--text); line-height: 1.5; }
+  .q-code {
+    font-family: 'Courier New', Courier, monospace; font-size: 12px;
+    background: #1a1917; color: #e8e4dc;
+    padding: 8px 12px; border-radius: var(--radius); margin-bottom: 12px;
+    line-height: 1.7;
+  }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt {
+    padding: 9px 13px; border: 1px solid var(--border2); border-radius: var(--radius);
+    font-size: 13px; cursor: pointer; background: var(--surface); color: var(--text);
+    text-align: left; transition: all 0.15s; line-height: 1.4;
+  }
+  .opt:hover:not(:disabled) { background: var(--surface2); }
+  .opt.correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); font-weight: 500; }
+  .opt.wrong { background: var(--red-bg); border-color: #e24b4a; color: var(--red-text); }
+  .feedback {
+    font-size: 13px; margin-top: 10px; padding: 8px 12px;
+    border-radius: var(--radius); line-height: 1.5;
+  }
+  .feedback.ok { background: var(--green-bg); color: var(--green-text); }
+  .feedback.no { background: var(--red-bg); color: var(--red-text); }
+
+  /* TRACE */
+  .prog-bar { height: 6px; background: var(--surface2); border-radius: 99px; margin: 1rem 0; overflow: hidden; }
+  .prog-fill { height: 100%; background: #185fa5; border-radius: 99px; transition: width 0.3s; }
+  .trace-nav { display: flex; gap: 8px; align-items: center; margin: 1rem 0; }
+  .trace-nav .prog-bar { flex: 1; }
+  .step-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+  }
+  .step-header { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 1rem; }
+  .step-badge {
+    width: 30px; height: 30px; border-radius: 50%; background: #185fa5; color: #fff;
+    font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step-meta { flex: 1; }
+  .step-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .step-desc { font-size: 13px; color: var(--text2); line-height: 1.55; }
+  .step-code-box {
+    background: #1a1917; color: #e8e4dc; border-radius: var(--radius);
+    padding: 10px 14px; font-family: 'Courier New', Courier, monospace;
+    font-size: 12px; line-height: 1.8; white-space: pre; overflow-x: auto; margin-bottom: 1rem;
+  }
+  .mini-array { display: flex; gap: 4px; flex-wrap: wrap; }
+  .mc {
+    width: 44px; height: 44px; border: 1.5px solid var(--border2); border-radius: var(--radius);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--text); background: var(--surface);
+    position: relative;
+  }
+  .mc .midx { font-size: 9px; color: var(--text3); font-weight: 400; }
+  .mc.hl { background: var(--blue-bg); color: var(--blue-text); border-color: var(--blue-border); }
+  .mc.changed { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+
+  /* CONCEPT CARDS */
+  .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 1rem; }
+  .concept-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+  }
+  .concept-card .icon { font-size: 22px; margin-bottom: 8px; }
+  .concept-card h3 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .concept-card p { font-size: 12px; color: var(--text2); line-height: 1.55; }
+
+  /* FOOTER */
+  footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--text3); border-top: 0.5px solid var(--border); margin-top: 2rem; }
+
+  @media (max-width: 600px) {
+    .intro-card { grid-template-columns: 1fr; }
+    .big-c { display: none; }
+    .opts { grid-template-columns: 1fr; }
+    .tabs { flex-direction: column; }
+    .score-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">C</div>
+    <div class="logo-text">
+      <h1>Arrays in C</h1>
+      <p>Interactive Activity</p>
+    </div>
+  </div>
+  <span class="badge">BCA 1st Semester</span>
+</header>
+
+<div class="container">
+
+  <div class="intro-card">
+    <div>
+      <h2>Learn Arrays Interactively</h2>
+      <p>Explore how arrays work in C through hands-on activities — build arrays visually, test your knowledge with a quiz, and trace code step by step.</p>
+      <div class="topics">
+        <span class="topic">Zero-based indexing</span>
+        <span class="topic">Declaration & init</span>
+        <span class="topic">sizeof()</span>
+        <span class="topic">Loops & traversal</span>
+        <span class="topic">Memory layout</span>
+      </div>
+    </div>
+    <div class="big-c">C</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel(0)">🔲 Array Builder</button>
+    <button class="tab" onclick="showPanel(1)">🧠 Quiz</button>
+    <button class="tab" onclick="showPanel(2)">🔍 Code Trace</button>
+    <button class="tab" onclick="showPanel(3)">📚 Concepts</button>
+  </div>
+
+  <!-- PANEL 1: ARRAY BUILDER -->
+  <div class="panel active" id="panel-0">
+    <div class="section-title">Visual Array Builder</div>
+    <div class="section-sub">Click any cell to edit its value. Use the controls below to resize, fill, sort, or reverse the array. Watch the C code update in real time.</div>
+    <div class="array-wrap" id="array-wrap"></div>
+    <div style="height:2rem"></div>
+    <div class="controls-row">
+      <span class="lbl">Size:</span>
+      <input class="inp" type="number" id="size-inp" min="1" max="8" value="5" style="width:64px;" oninput="resizeArr(+this.value)" />
+      <button class="btn" onclick="randomFill()">🎲 Random</button>
+      <button class="btn" onclick="clearArr()">🗑 Clear</button>
+      <button class="btn" onclick="sortArr()">↑ Sort</button>
+      <button class="btn" onclick="reverseArr()">⇄ Reverse</button>
+    </div>
+    <div id="code-out" class="code-box"></div>
+    <div class="stats-row" id="props"></div>
+
+    <div style="margin-top:1.5rem;">
+      <div class="section-title">How to access elements</div>
+      <div class="code-box"><span class="kw">int</span> arr[<span class="num">5</span>] = {<span class="num">10, 25, 4, 38, 17</span>};
+
+arr[<span class="num">0</span>]   <span class="cm">→ 10  (first element)</span>
+arr[<span class="num">1</span>]   <span class="cm">→ 25</span>
+arr[<span class="num">4</span>]   <span class="cm">→ 17  (last element, index = size-1)</span>
+
+<span class="cm">/* Formula: address of arr[i] = base_address + i × sizeof(int) */</span></div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: QUIZ -->
+  <div class="panel" id="panel-1">
+    <div class="section-title">Knowledge Check — Arrays in C</div>
+    <div class="section-sub">5 questions to test your understanding. Click an option to answer. Each question gives instant feedback.</div>
+    <div class="score-row">
+      <div class="score-card"><div class="val" id="sc-correct">0</div><div class="lbl">Correct ✓</div></div>
+      <div class="score-card"><div class="val" id="sc-wrong">0</div><div class="lbl">Wrong ✗</div></div>
+      <div class="score-card"><div class="val" id="sc-total">5</div><div class="lbl">Total</div></div>
+    </div>
+    <div id="quiz-container"></div>
+    <button class="btn primary" onclick="resetQuiz()" style="margin-top:1rem;">↺ Reset Quiz</button>
+  </div>
+
+  <!-- PANEL 3: CODE TRACE -->
+  <div class="panel" id="panel-2">
+    <div class="section-title">Step-by-Step Code Trace</div>
+    <div class="section-sub">Watch how a for-loop traverses an array and accumulates a sum. Use Prev / Next to step through each line of execution.</div>
+    <div class="code-box" id="trace-full-code"></div>
+    <div class="trace-nav">
+      <button class="btn" id="prev-btn" onclick="traceStep(-1)" disabled>← Prev</button>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <button class="btn" id="next-btn" onclick="traceStep(1)">Next →</button>
+    </div>
+    <div id="trace-body"></div>
+  </div>
+
+  <!-- PANEL 4: CONCEPTS -->
+  <div class="panel" id="panel-3">
+    <div class="section-title">Key Concepts — Arrays in C</div>
+    <div class="section-sub">Essential things to remember about arrays in C programming.</div>
+
+    <div class="concept-grid">
+      <div class="concept-card">
+        <div class="icon">📦</div>
+        <h3>What is an Array?</h3>
+        <p>A collection of elements of the same data type stored in contiguous memory locations, accessed using a single variable name and an index.</p>
+      </div>
+      <div class="concept-card">
+        <div class="icon">0️⃣</div>
+        <h3>Zero-Based Indexing</h3>
+        <p>Array indices start at 0. For int a[5], valid indices are 0, 1, 2, 3, 4. Accessing a[5] is out of bounds — undefined behavior!</p>
+      </div>
+      <div class="concept-card">
+        <div class="icon">📝</div>
+        <h3>Declaration Syntax</h3>
+        <p><code>datatype arrayName[size];</code><br>Example: <code>int marks[5];</code><br>With init: <code>int a[] = {1,2,3};</code></p>
+      </div>
+      <div class="concept-card">
+        <div class="icon">🧠</div>
+        <h3>Memory Layout</h3>
+        <p>Elements are stored consecutively. If base address is 1000 and int = 4 bytes, then a[0]=1000, a[1]=1004, a[2]=1008…</p>
+      </div>
+      <div class="concept-card">
+        <div class="icon">📏</div>
+        <h3>sizeof() Operator</h3>
+        <p><code>sizeof(arr)</code> gives total bytes. Divide by <code>sizeof(arr[0])</code> to get number of elements.<br>Length = sizeof(arr)/sizeof(arr[0])</p>
+      </div>
+      <div class="concept-card">
+        <div class="icon">🔄</div>
+        <h3>Traversal with Loop</h3>
+        <p>Use a for-loop: <code>for(i=0; i&lt;n; i++)</code> to visit each element. This is the most common pattern for arrays.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 1.5rem;">
+      <div class="section-title">Common Array Programs</div>
+      <div class="code-box"><span class="cm">/* 1. Find sum of array elements */</span>
+<span class="kw">int</span> arr[<span class="num">5</span>] = {<span class="num">5, 10, 15, 20, 25</span>}, sum = <span class="num">0</span>;
+<span class="kw">for</span>(<span class="kw">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++)
+    sum += arr[i];   <span class="cm">/* sum = 75 */</span>
+
+<span class="cm">/* 2. Find maximum element */</span>
+<span class="kw">int</span> max = arr[<span class="num">0</span>];
+<span class="kw">for</span>(<span class="kw">int</span> i = <span class="num">1</span>; i &lt; <span class="num">5</span>; i++)
+    <span class="kw">if</span>(arr[i] &gt; max) max = arr[i];
+
+<span class="cm">/* 3. Reverse print */</span>
+<span class="kw">for</span>(<span class="kw">int</span> i = <span class="num">4</span>; i &gt;= <span class="num">0</span>; i--)
+    <span class="fn">printf</span>(<span class="str">"%d "</span>, arr[i]);</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Arrays in C — Interactive Activity &nbsp;·&nbsp; BCA 1st Semester &nbsp;·&nbsp; Open this file in any browser</footer>
+
+<script>
+// ===== PANEL 1: ARRAY BUILDER =====
+let arrVals = [10, 25, 4, 38, 17];
+
+function buildArray() {
+  const wrap = document.getElementById('array-wrap');
+  const BASE = 1000;
+  wrap.innerHTML = '';
+  const row = document.createElement('div');
+  row.className = 'array-vis';
+  arrVals.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.id = 'cell-' + i;
+    cell.innerHTML = `<span class="addr">${BASE + i * 4}</span><span id="val-${i}">${v === null ? '' : v}</span><span class="idx">[${i}]</span>`;
+    cell.onclick = () => startEdit(i, cell);
+    row.appendChild(cell);
+  });
+  wrap.appendChild(row);
+  updateCode();
+}
+
+function startEdit(i, cell) {
+  document.querySelectorAll('.cell').forEach(c => c.classList.remove('editing'));
+  cell.classList.add('editing');
+  const span = document.getElementById('val-' + i);
+  const old = span.textContent;
+  span.innerHTML = `<input class="inp" id="edit-inp" type="number" value="${old}" style="width:50px;padding:2px 4px;font-size:15px;text-align:center;border-radius:4px;" />`;
+  const inp = document.getElementById('edit-inp');
+  inp.focus(); inp.select();
+  inp.onblur = () => { arrVals[i] = parseInt(inp.value) || 0; buildArray(); };
+  inp.onkeydown = (e) => {
+    if (e.key === 'Enter') inp.blur();
+    if (e.key === 'Escape') { span.textContent = old; cell.classList.remove('editing'); }
+  };
+}
+
+function resizeArr(n) {
+  n = Math.max(1, Math.min(8, n));
+  while (arrVals.length < n) arrVals.push(0);
+  arrVals = arrVals.slice(0, n);
+  buildArray();
+}
+
+function randomFill() { arrVals = arrVals.map(() => Math.floor(Math.random() * 99) + 1); buildArray(); }
+function clearArr() { arrVals = arrVals.map(() => 0); buildArray(); }
+function sortArr() { arrVals.sort((a, b) => a - b); buildArray(); }
+function reverseArr() { arrVals.reverse(); buildArray(); }
+
+function updateCode() {
+  const n = arrVals.length;
+  const vals = arrVals.join(', ');
+  const sum = arrVals.reduce((a, b) => a + b, 0);
+  const max = Math.max(...arrVals);
+  const min = Math.min(...arrVals);
+  document.getElementById('code-out').innerHTML =
+    `<span class="cm">/* Array declaration & initialization */</span>\n` +
+    `<span class="kw">int</span> arr[<span class="num">${n}</span>] = {<span class="num">${vals}</span>};\n\n` +
+    `<span class="cm">/* Accessing elements */</span>\n` +
+    `arr[<span class="num">0</span>]         <span class="cm">// first element  → ${arrVals[0]}</span>\n` +
+    `arr[<span class="num">${n - 1}</span>]         <span class="cm">// last element   → ${arrVals[n - 1]}</span>\n\n` +
+    `<span class="cm">/* Memory size */</span>\n` +
+    `<span class="kw">sizeof</span>(arr)   <span class="cm">// → ${n * 4} bytes  (${n} elements × 4 bytes each)</span>`;
+
+  document.getElementById('props').innerHTML =
+    `<span class="stat-pill">Sum = ${sum}</span>` +
+    `<span class="stat-pill">Max = ${max}</span>` +
+    `<span class="stat-pill">Min = ${min}</span>` +
+    `<span class="stat-pill">${n} elements</span>` +
+    `<span class="stat-pill">${n * 4} bytes</span>`;
+}
+
+buildArray();
+
+
+// ===== PANEL 2: QUIZ =====
+const questions = [
+  {
+    q: "What is the index of the first element in a C array?",
+    code: null,
+    opts: ["1", "0", "-1", "Depends on compiler"],
+    ans: 1,
+    explain: "Arrays in C are zero-indexed. The first element is always at index 0."
+  },
+  {
+    q: "What does this declaration mean?",
+    code: "int marks[5];",
+    opts: ["Array of 5 chars", "Array of 5 integers", "Pointer to 5 ints", "5 separate variables"],
+    ans: 1,
+    explain: "int marks[5] declares an integer array named marks that can hold 5 elements at indices 0 through 4."
+  },
+  {
+    q: "What value does a[2] hold?",
+    code: "int a[] = {3, 7, 1, 9, 5};\nprintf(\"%d\", a[2]);",
+    opts: ["7", "1", "9", "3"],
+    ans: 1,
+    explain: "a[2] accesses index 2 (the third element). The array is {3, 7, 1, 9, 5}, so a[2] = 1."
+  },
+  {
+    q: "If int arr[6] is declared, how many bytes does it occupy? (Assume int = 4 bytes)",
+    code: null,
+    opts: ["6 bytes", "12 bytes", "24 bytes", "Depends on OS"],
+    ans: 2,
+    explain: "On most systems, int is 4 bytes. So 6 elements × 4 bytes = 24 bytes total."
+  },
+  {
+    q: "Which loop correctly prints all elements of int a[4]?",
+    code: null,
+    opts: [
+      "for(i=1;i<=4;i++) printf(\"%d\",a[i]);",
+      "for(i=0;i<4;i++) printf(\"%d\",a[i]);",
+      "for(i=0;i<=4;i++) printf(\"%d\",a[i]);",
+      "for(i=4;i>0;i--) printf(\"%d\",a[i]);"
+    ],
+    ans: 1,
+    explain: "Correct: i from 0 to 3 (i < 4) accesses all valid indices [0,1,2,3] without going out of bounds."
+  }
+];
+
+let answered = [];
+let correct = 0, wrong = 0;
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'q-block';
+    let codeHtml = q.code ? `<div class="q-code">${q.code.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g, '<br>')}</div>` : '';
+    let optsHtml = q.opts.map((o, oi) => {
+      let cls = 'opt';
+      if (answered[qi] !== undefined) {
+        if (oi === q.ans) cls += ' correct';
+        else if (oi === answered[qi] && oi !== q.ans) cls += ' wrong';
+      }
+      const escaped = o.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return `<button class="${cls}" onclick="answer(${qi},${oi})" ${answered[qi] !== undefined ? 'disabled' : ''}>${escaped}</button>`;
+    }).join('');
+    let feedHtml = '';
+    if (answered[qi] !== undefined) {
+      const ok = answered[qi] === q.ans;
+      feedHtml = `<div class="feedback ${ok ? 'ok' : 'no'}">${ok ? '✓ Correct! ' : '✗ Not quite. '}${q.explain}</div>`;
+    }
+    div.innerHTML = `<div class="q-num">Question ${qi + 1} of ${questions.length}</div><div class="q-text">${q.q}</div>${codeHtml}<div class="opts">${optsHtml}</div>${feedHtml}`;
+    container.appendChild(div);
+  });
+  document.getElementById('sc-correct').textContent = correct;
+  document.getElementById('sc-wrong').textContent = wrong;
+}
+
+function answer(qi, oi) {
+  if (answered[qi] !== undefined) return;
+  answered[qi] = oi;
+  if (oi === questions[qi].ans) correct++; else wrong++;
+  renderQuiz();
+}
+
+function resetQuiz() { answered = []; correct = 0; wrong = 0; renderQuiz(); }
+renderQuiz();
+
+
+// ===== PANEL 3: TRACE =====
+const traceData = [
+  {
+    title: "Declare array and variables",
+    arr: [5,12,3,8,20], hl: [], changed: [],
+    code: "int arr[5] = {5, 12, 3, 8, 20};\nint sum = 0, i;",
+    desc: "Array is declared with 5 integer elements. Variable sum is initialized to 0. Memory is allocated for 5 × 4 = 20 bytes."
+  },
+  {
+    title: "Loop starts — i = 0",
+    arr: [5,12,3,8,20], hl: [0], changed: [],
+    code: "i = 0;  // condition: 0 < 5 → TRUE",
+    desc: "Loop begins. i = 0. Condition i < 5 is TRUE. We will now access arr[0]."
+  },
+  {
+    title: "Add arr[0] to sum",
+    arr: [5,12,3,8,20], hl: [0], changed: [],
+    code: "sum = sum + arr[0];\n// sum = 0 + 5 = 5",
+    desc: "arr[0] = 5. sum becomes 0 + 5 = 5. i increments to 1."
+  },
+  {
+    title: "i = 1 — add arr[1]",
+    arr: [5,12,3,8,20], hl: [1], changed: [],
+    code: "sum = sum + arr[1];\n// sum = 5 + 12 = 17",
+    desc: "arr[1] = 12. sum becomes 5 + 12 = 17. i increments to 2."
+  },
+  {
+    title: "i = 2 — add arr[2]",
+    arr: [5,12,3,8,20], hl: [2], changed: [],
+    code: "sum = sum + arr[2];\n// sum = 17 + 3 = 20",
+    desc: "arr[2] = 3. sum becomes 17 + 3 = 20. i increments to 3."
+  },
+  {
+    title: "i = 3 — add arr[3]",
+    arr: [5,12,3,8,20], hl: [3], changed: [],
+    code: "sum = sum + arr[3];\n// sum = 20 + 8 = 28",
+    desc: "arr[3] = 8. sum becomes 20 + 8 = 28. i increments to 4."
+  },
+  {
+    title: "i = 4 — add arr[4]",
+    arr: [5,12,3,8,20], hl: [4], changed: [],
+    code: "sum = sum + arr[4];\n// sum = 28 + 20 = 48",
+    desc: "arr[4] = 20. sum becomes 28 + 20 = 48. i increments to 5."
+  },
+  {
+    title: "Loop ends — print result",
+    arr: [5,12,3,8,20], hl: [], changed: [0,1,2,3,4],
+    code: "// i = 5, condition: 5 < 5 → FALSE → exit loop\nprintf(\"%d\", sum);  // Output: 48",
+    desc: "i = 5, which fails the condition i < 5. Loop exits. printf prints sum = 48. Verified: 5+12+3+8+20 = 48 ✓"
+  }
+];
+
+let traceIdx = 0;
+document.getElementById('trace-full-code').innerHTML =
+  `<span class="kw">int</span> arr[<span class="num">5</span>] = {<span class="num">5, 12, 3, 8, 20</span>};\n` +
+  `<span class="kw">int</span> sum = <span class="num">0</span>, i;\n\n` +
+  `<span class="kw">for</span>(i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++) {\n` +
+  `    sum = sum + arr[i];\n` +
+  `}\n\n` +
+  `<span class="fn">printf</span>(<span class="str">"%d"</span>, sum);   <span class="cm">// Output: 48</span>`;
+
+function renderTrace() {
+  const step = traceData[traceIdx];
+  const miniArr = step.arr.map((v, i) => {
+    let cls = 'mc';
+    if (step.hl.includes(i)) cls += ' hl';
+    if (step.changed.includes(i)) cls += ' changed';
+    return `<div class="${cls}">${v}<span class="midx">[${i}]</span></div>`;
+  }).join('');
+  document.getElementById('trace-body').innerHTML = `
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-badge">${traceIdx + 1}</div>
+        <div class="step-meta">
+          <div class="step-title">${step.title}</div>
+          <div class="step-desc">${step.desc}</div>
+        </div>
+      </div>
+      <div class="step-code-box">${step.code}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500;">Array state:</div>
+      <div class="mini-array">${miniArr}</div>
+    </div>`;
+  document.getElementById('prev-btn').disabled = traceIdx === 0;
+  document.getElementById('next-btn').disabled = traceIdx === traceData.length - 1;
+  document.getElementById('prog-fill').style.width = Math.round((traceIdx / (traceData.length - 1)) * 100) + '%';
+}
+
+function traceStep(dir) {
+  traceIdx = Math.max(0, Math.min(traceData.length - 1, traceIdx + dir));
+  renderTrace();
+}
+renderTrace();
+
+// ===== TAB SWITCHING =====
+function showPanel(n) {
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === n));
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === n));
+}
+</script>
+</body>
+</html>
